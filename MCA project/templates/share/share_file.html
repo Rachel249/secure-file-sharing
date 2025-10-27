@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+
+{% block title %}Share File - Secure File Share{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-share-alt me-2"></i>Share File</h4>
+            </div>
+            <div class="card-body p-4">
+                <!-- File Info -->
+                <div class="d-flex align-items-center mb-4">
+                    <div class="file-icon me-3">
+                        {% if file.filename.endswith(('.jpg', '.jpeg', '.png', '.gif')) %}
+                            <i class="fas fa-file-image fa-3x text-primary"></i>
+                        {% elif file.filename.endswith(('.pdf')) %}
+                            <i class="fas fa-file-pdf fa-3x text-danger"></i>
+                        {% elif file.filename.endswith(('.doc', '.docx')) %}
+                            <i class="fas fa-file-word fa-3x text-primary"></i>
+                        {% elif file.filename.endswith(('.xls', '.xlsx')) %}
+                            <i class="fas fa-file-excel fa-3x text-success"></i>
+                        {% elif file.filename.endswith(('.ppt', '.pptx')) %}
+                            <i class="fas fa-file-powerpoint fa-3x text-warning"></i>
+                        {% elif file.filename.endswith(('.zip', '.rar', '.7z')) %}
+                            <i class="fas fa-file-archive fa-3x text-secondary"></i>
+                        {% elif file.filename.endswith(('.mp3', '.wav', '.ogg')) %}
+                            <i class="fas fa-file-audio fa-3x text-info"></i>
+                        {% elif file.filename.endswith(('.mp4', '.avi', '.mov')) %}
+                            <i class="fas fa-file-video fa-3x text-danger"></i>
+                        {% elif file.filename.endswith(('.txt', '.md')) %}
+                            <i class="fas fa-file-alt fa-3x text-secondary"></i>
+                        {% else %}
+                            <i class="fas fa-file fa-3x text-muted"></i>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <h5 class="mb-1">{{ file.original_filename }}</h5>
+                        <div class="text-muted">{{ file.file_size|filesizeformat }} • Uploaded {{ file.upload_date.strftime('%b %d, %Y') }}</div>
+                        {% if file.is_encrypted %}
+                            <span class="badge bg-success mt-1"><i class="fas fa-lock me-1"></i>Encrypted</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <ul class="nav nav-tabs mb-4" id="shareTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="user-tab" data-bs-toggle="tab" data-bs-target="#user-share" type="button" role="tab">
+                            <i class="fas fa-user me-2"></i>Share with User
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="link-tab" data-bs-toggle="tab" data-bs-target="#link-share" type="button" role="tab">
+                            <i class="fas fa-link me-2"></i>Share via Link
+                        </button>
+                    </li>
+                </ul>
+                
+                <div class="tab-content" id="shareTabContent">
+                    <!-- Share with User -->
+                    <div class="tab-pane fade show active" id="user-share" role="tabpanel">
+                        <form method="POST" action="{{ url_for('share.share_file', file_id=file.id) }}">
+                            {{ user_form.hidden_tag() }}
+                            
+                            <div class="mb-3">
+                                <label for="email" class="form-label">User Email</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                    {{ user_form.email(class="form-control", placeholder="Enter user email") }}
+                                </div>
+                                {% if user_form.email.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {% for error in user_form.email.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Permissions</label>
+                                    <div class="form-check mb-2">
+                                        {{ user_form.can_view(class="form-check-input") }}
+                                        <label class="form-check-label" for="can_view">
+                                            <i class="fas fa-eye me-1"></i>Can view
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        {{ user_form.can_download(class="form-check-input") }}
+                                        <label class="form-check-label" for="can_download">
+                                            <i class="fas fa-download me-1"></i>Can download
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <label for="expiry_days" class="form-label">Expiry Days (Optional)</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-calendar"></i></span>
+                                        {{ user_form.expiry_days(class="form-control", placeholder="e.g., 7 for 7 days") }}
+                                    </div>
+                                    <div class="form-text">Leave blank for no expiry</div>
+                                    {% if user_form.expiry_days.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {% for error in user_form.expiry_days.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            {% if file.is_encrypted %}
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>Note:</strong> This file is encrypted. The recipient will need the encryption password to access it.
+                            </div>
+                            {% endif %}
+                            
+                            <div class="d-grid gap-2">
+                                {{ user_form.submit_user_share(class="btn btn-primary") }}
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- Share via Link -->
+                    <div class="tab-pane fade" id="link-share" role="tabpanel">
+                        <form method="POST" action="{{ url_for('share.share_file', file_id=file.id) }}">
+                            {{ link_form.hidden_tag() }}
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Permissions</label>
+                                    <div class="form-check mb-2">
+                                        {{ link_form.can_view(class="form-check-input") }}
+                                        <label class="form-check-label" for="can_view">
+                                            <i class="fas fa-eye me-1"></i>Can view
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        {{ link_form.can_download(class="form-check-input") }}
+                                        <label class="form-check-label" for="can_download">
+                                            <i class="fas fa-download me-1"></i>Can download
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <label for="expiry_days" class="form-label">Expiry Days (Optional)</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-calendar"></i></span>
+                                        {{ link_form.expiry_days(class="form-control", placeholder="e.g., 7 for 7 days") }}
+                                    </div>
+                                    <div class="form-text">Leave blank for no expiry</div>
+                                    {% if link_form.expiry_days.errors %}
+                                        <div class="text-danger small mt-1">
+                                            {% for error in link_form.expiry_days.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            {% if file.is_encrypted %}
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>Note:</strong> This file is encrypted. Anyone with the link will need the encryption password to access it.
+                            </div>
+                            {% endif %}
+                            
+                            <div class="d-grid gap-2">
+                                {{ link_form.submit_link_share(class="btn btn-primary") }}
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Current Shares -->
+        {% if existing_shares %}
+        <div class="card shadow">
+            <div class="card-header bg-light">
+                <h5 class="mb-0"><i class="fas fa-share-alt me-2"></i>Current Shares</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Shared With</th>
+                            <th>Type</th>
+                            <th>Permissions</th>
+                            <th>Created</th>
+                            <th>Expires</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for share in existing_shares %}
+                        <tr>
+                            <td>
+                                {% if share.shared_with %}
+                                <span class="d-inline-flex align-items-center">
+                                    <span class="avatar-circle-sm me-2">
+                                        {{ share.shared_with.username[0]|upper }}
+                                    </span>
+                                    {# This is a dummy comment to force template reload #}
+                                    {{ share.shared_with.email }}
+                                </span>
+                                {% else %}
+                                <span class="badge bg-info"><i class="fas fa-link me-1"></i>Public Link</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if share.shared_with %}
+                                <span class="badge bg-primary">User</span>
+                                {% else %}
+                                <span class="badge bg-info">Link</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex">
+                                    {% if share.can_view %}
+                                        <span class="badge bg-primary me-1" title="View"><i class="fas fa-eye"></i></span>
+                                    {% endif %}
+                                    {% if share.can_download %}
+                                        <span class="badge bg-success me-1" title="Download"><i class="fas fa-download"></i></span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>{{ share.created_at.strftime('%b %d, %Y') }}</td>
+                            <td>
+                                {% if share.expiry_date %}
+                                    {% if share.is_expired %}
+                                        <span class="badge bg-danger">Expired</span>
+                                    {% else %}
+                                        <span class="badge bg-info">{{ share.expiry_date.strftime('%b %d, %Y') }}</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="badge bg-success">Never</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group">
+                                    {% if not share.shared_with %}
+                                    <button type="button" class="btn btn-sm btn-outline-primary copy-link" data-link="{{ url_for('share.access_shared_file', token=share.access_token, _external=True) }}">
+                                        <i class="fas fa-copy"></i>
+                                    </button>
+                                    {% endif %}
+                                    <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#revokeModal{{ share.id }}">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                                
+                                <!-- Revoke Modal -->
+                                <div class="modal fade" id="revokeModal{{ share.id }}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header bg-danger text-white">
+                                                <h5 class="modal-title">Revoke Access</h5>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p>Are you sure you want to revoke access for this share?</p>
+                                                <p class="mb-0">This action cannot be undone.</p>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <form method="POST" action="{{ url_for('share.revoke_share', share_id=share.id) }}">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    <button type="submit" class="btn btn-danger">
+                                                        <i class="fas fa-times me-2"></i>Revoke Access
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Copy link functionality
+        const copyButtons = document.querySelectorAll('.copy-link');
+        copyButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const link = this.getAttribute('data-link');
+                navigator.clipboard.writeText(link).then(() => {
+                    // Change button text temporarily
+                    const originalHTML = this.innerHTML;
+                    this.innerHTML = '<i class="fas fa-check"></i>';
+                    this.classList.remove('btn-outline-primary');
+                    this.classList.add('btn-success');
+                    
+                    setTimeout(() => {
+                        this.innerHTML = originalHTML;
+                        this.classList.remove('btn-success');
+                        this.classList.add('btn-outline-primary');
+                    }, 2000);
+                });
+            });
+        });
+    });
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .avatar-circle-sm {
+        width: 24px;
+        height: 24px;
+        background-color: #007bff;
+        border-radius: 50%;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        font-size: 12px;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}

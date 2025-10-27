@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - Secure File Share{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-4 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-user-circle me-2"></i>{{ current_user.username }}</h5>
+            </div>
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <div class="avatar-circle mx-auto">
+                        <span class="avatar-initials">{{ current_user.username[0]|upper }}</span>
+                    </div>
+                </div>
+                <h5>{{ current_user.username }}</h5>
+                <p class="text-muted">{{ current_user.email }}</p>
+                <hr>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Member since:</span>
+                    <span>{{ current_user.created_at.strftime('%b %d, %Y') }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Storage used:</span>
+                    <span>{{ storage_used }} / {{ storage_limit }}</span>
+                </div>
+                <div class="progress">
+                    <div class="progress-bar bg-{% if storage_percent < 70 %}success{% elif storage_percent < 90 %}warning{% else %}danger{% endif %}" 
+                         role="progressbar" 
+                         style="width: {{ storage_percent }}%" 
+                         aria-valuenow="{{ storage_percent }}" 
+                         aria-valuemin="0" 
+                         aria-valuemax="100">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Storage Plan Details -->
+        <div class="card shadow mt-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-box me-2"></i>Storage Plan</h5>
+            </div>
+            <div class="card-body">
+                {% if current_user.storage_plan %}
+                    <p><strong>Current Plan:</strong> {{ current_user.storage_plan.name }}</p>
+                    <p><strong>Price:</strong> ${{ "%.2f" | format(current_user.storage_plan.price) }}</p>
+                    <p><strong>Expires:</strong> {{ current_user.plan_end_date.strftime('%b %d, %Y') }} ({{ (current_user.plan_end_date - now).days }} days remaining)</p>
+                    <p><strong>Storage Limit:</strong> {{ "%.2f" | format(current_user.storage_plan.storage_limit_gb) }} GB</p>
+                {% else %}
+                    <p>You are currently on the Free plan.</p>
+                {% endif %}
+                <a href="{{ url_for('auth.storage_plans') }}" class="btn btn-primary btn-block mt-3">
+                    <i class="fas fa-arrow-alt-circle-up me-2"></i>Upgrade / Extend Storage
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Profile Form -->
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-id-card me-2"></i>Edit Profile</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('auth.update_profile') }}">
+                    {{ profile_form.hidden_tag() }}
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-user"></i></span>
+                            {{ profile_form.username(class="form-control", value=current_user.username) }}
+                        </div>
+                        {% if profile_form.username.errors %}
+                            <div class="text-danger">{% for error in profile_form.username.errors %}{{ error }}{% endfor %}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                            {{ profile_form.email(class="form-control", value=current_user.email) }}
+                        </div>
+                        {% if profile_form.email.errors %}
+                            <div class="text-danger">{% for error in profile_form.email.errors %}{{ error }}{% endfor %}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <hr>
+                    <h5>Change Password</h5>
+                    <p class="text-muted small">Leave blank if you don't want to change your password</p>
+                    
+                    <div class="mb-3">
+                        <label for="current_password" class="form-label">Current Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                            {{ profile_form.current_password(class="form-control") }}
+                        </div>
+                        {% if profile_form.current_password.errors %}
+                            <div class="text-danger">{% for error in profile_form.current_password.errors %}{{ error }}{% endfor %}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="new_password" class="form-label">New Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-key"></i></span>
+                                {{ profile_form.new_password(class="form-control") }}
+                            </div>
+                            {% if profile_form.new_password.errors %}
+                                <div class="text-danger">{% for error in profile_form.new_password.errors %}{{ error }}{% endfor %}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="confirm_password" class="form-label">Confirm New Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-key"></i></span>
+                                {{ profile_form.confirm_password(class="form-control") }}
+                            </div>
+                            {% if profile_form.confirm_password.errors %}
+                                <div class="text-danger">{% for error in profile_form.confirm_password.errors %}{{ error }}{% endfor %}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 mt-3">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Danger Zone -->
+        <div class="card border-danger mt-4">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Danger Zone</h5>
+            </div>
+            <div class="card-body">
+                <h6>Delete Account</h6>
+                <p>Once you delete your account, there is no going back. Please be certain.</p>
+                <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteAccountModal">
+                    <i class="fas fa-trash-alt me-2"></i>Delete My Account
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Account Modal -->
+<div class="modal fade" id="deleteAccountModal" tabindex="-1" aria-labelledby="deleteAccountModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteAccountModalLabel">Delete Account</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete your account? This action cannot be undone and will result in:</p>
+                <ul>
+                    <li>Permanent deletion of all your files</li>
+                    <li>Removal of all your shared files</li>
+                    <li>Loss of access to files shared with you</li>
+                </ul>
+                <form method="POST" action="{{ url_for('auth.delete_account') }}" id="delete-account-form">
+                    {{ delete_account_form.hidden_tag() }}
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Enter your password to confirm:</label>
+                        {{ delete_account_form.password(class="form-control", required=True) }}
+                    </div>
+                    {% if delete_account_form.password.errors %}
+                        <div class="text-danger">{% for error in delete_account_form.password.errors %}{{ error }}{% endfor %}</div>
+                    {% endif %}
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" form="delete-account-form" class="btn btn-danger">
+                    <i class="fas fa-trash-alt me-2"></i>Delete Account
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .avatar-circle {
+        width: 100px;
+        height: 100px;
+        background-color: #007bff;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .avatar-initials {
+        color: white;
+        font-size: 42px;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}

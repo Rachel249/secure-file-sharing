@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}Shared With Me - Secure File Share{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="fas fa-inbox me-2"></i>Shared With Me</h2>
+        <p class="text-muted">Files that other users have shared with you</p>
+    </div>
+</div>
+
+<!-- Search and Filter -->
+<div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('share.shared_with_me') }}">
+            <div class="row g-2">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="text" class="form-control" name="search" placeholder="Search shared files..." value="{{ request.args.get('search', '') }}">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="sort">
+                        <option value="date_desc" {% if request.args.get('sort') == 'date_desc' %}selected{% endif %}>Newest First</option>
+                        <option value="date_asc" {% if request.args.get('sort') == 'date_asc' %}selected{% endif %}>Oldest First</option>
+                        <option value="name_asc" {% if request.args.get('sort') == 'name_asc' %}selected{% endif %}>Name (A-Z)</option>
+                        <option value="name_desc" {% if request.args.get('sort') == 'name_desc' %}selected{% endif %}>Name (Z-A)</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">Apply</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if shared_files %}
+<!-- Shared Files Table -->
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Name</th>
+                    <th>Size</th>
+                    <th>Type</th>
+                    <th>Shared By</th>
+                    <th>Shared On</th>
+                    <th>Expires</th>
+                    <th>Permissions</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for shared in shared_files %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="file-icon me-2">
+                                {% if shared.file.filename.endswith(('.jpg', '.jpeg', '.png', '.gif')) %}
+                                    <i class="fas fa-file-image text-primary"></i>
+                                {% elif shared.file.filename.endswith(('.pdf')) %}
+                                    <i class="fas fa-file-pdf text-danger"></i>
+                                {% elif shared.file.filename.endswith(('.doc', '.docx')) %}
+                                    <i class="fas fa-file-word text-primary"></i>
+                                {% elif shared.file.filename.endswith(('.xls', '.xlsx')) %}
+                                    <i class="fas fa-file-excel text-success"></i>
+                                {% elif shared.file.filename.endswith(('.ppt', '.pptx')) %}
+                                    <i class="fas fa-file-powerpoint text-warning"></i>
+                                {% elif shared.file.filename.endswith(('.zip', '.rar', '.7z')) %}
+                                    <i class="fas fa-file-archive text-secondary"></i>
+                                {% elif shared.file.filename.endswith(('.mp3', '.wav', '.ogg')) %}
+                                    <i class="fas fa-file-audio text-info"></i>
+                                {% elif shared.file.filename.endswith(('.mp4', '.avi', '.mov')) %}
+                                    <i class="fas fa-file-video text-danger"></i>
+                                {% elif shared.file.filename.endswith(('.txt', '.md')) %}
+                                    <i class="fas fa-file-alt text-secondary"></i>
+                                {% else %}
+                                    <i class="fas fa-file text-muted"></i>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <div class="fw-bold text-truncate" style="max-width: 200px;" title="{{ shared.file.filename }}">
+                                    {{ shared.file.filename }}
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ shared.file.file_size|filesizeformat }}</td>
+                    <td>{{ shared.file.filename.split('.')[-1].upper() if '.' in shared.file.filename else 'Unknown' }}</td>
+                    <td>
+                        <span class="d-inline-flex align-items-center">
+                            <span class="avatar-circle-sm me-2">
+                                {{ shared.owner.username[0]|upper }}
+                            </span>
+                            {{ shared.owner.username }}
+                        </span>
+                    </td>
+                    <td>{{ shared.created_at.strftime('%b %d, %Y') }}</td>
+                    <td>
+                        {% if shared.expiry_date %}
+                            {% if shared.is_expired %}
+                                <span class="badge bg-danger">Expired</span>
+                            {% else %}
+                                <span class="badge bg-info">{{ shared.expiry_date.strftime('%b %d, %Y') }}</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="badge bg-success">Never</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="d-flex">
+                            {% if shared.can_view %}
+                                <span class="badge bg-primary me-1" title="View"><i class="fas fa-eye"></i></span>
+                            {% endif %}
+                            {% if shared.can_download %}
+                                <span class="badge bg-success me-1" title="Download"><i class="fas fa-download"></i></span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="btn-group">
+                            {% if shared.can_download and not shared.is_expired %}
+                            <a href="{{ url_for('share.download_shared_file', share_id=shared.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-download"></i>
+                            </a>
+                            {% endif %}
+                            {% if shared.can_view and not shared.is_expired %}
+                            <a href="{{ url_for('share.view_shared_file', share_id=shared.id) }}" class="btn btn-sm btn-outline-secondary">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if pagination.pages > 1 %}
+<nav aria-label="Page navigation" class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if pagination.has_prev %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('share.shared_with_me', page=pagination.prev_num, search=request.args.get('search', ''), sort=request.args.get('sort', '')) }}">
+                <i class="fas fa-chevron-left"></i> Previous
+            </a>
+        </li>
+        {% else %}
+        <li class="page-item disabled">
+            <span class="page-link"><i class="fas fa-chevron-left"></i> Previous</span>
+        </li>
+        {% endif %}
+        
+        {% for page in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if page %}
+                {% if page == pagination.page %}
+                <li class="page-item active">
+                    <span class="page-link">{{ page }}</span>
+                </li>
+                {% else %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('share.shared_with_me', page=page, search=request.args.get('search', ''), sort=request.args.get('sort', '')) }}">
+                        {{ page }}
+                    </a>
+                </li>
+                {% endif %}
+            {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">...</span>
+                </li>
+            {% endif %}
+        {% endfor %}
+        
+        {% if pagination.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('share.shared_with_me', page=pagination.next_num, search=request.args.get('search', ''), sort=request.args.get('sort', '')) }}">
+                Next <i class="fas fa-chevron-right"></i>
+            </a>
+        </li>
+        {% else %}
+        <li class="page-item disabled">
+            <span class="page-link">Next <i class="fas fa-chevron-right"></i></span>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<!-- No Shared Files -->
+<div class="card shadow-sm">
+    <div class="card-body text-center py-5">
+        <div class="mb-4">
+            <i class="fas fa-inbox text-muted" style="font-size: 4rem;"></i>
+        </div>
+        <h4>No shared files</h4>
+        <p class="text-muted">No one has shared any files with you yet.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .avatar-circle-sm {
+        width: 24px;
+        height: 24px;
+        background-color: #007bff;
+        border-radius: 50%;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        font-size: 12px;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}

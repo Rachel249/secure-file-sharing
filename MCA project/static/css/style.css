@@ -1,0 +1,366 @@
+/* Main Styles for Secure File Sharing Platform */
+
+:root {
+    --primary-color: #4e73df;
+    --secondary-color: #858796;
+    --success-color: #1cc88a;
+    --info-color: #36b9cc;
+    --warning-color: #f6c23e;
+    --danger-color: #e74a3b;
+    --light-color: #f8f9fc;
+    --dark-color: #5a5c69;
+}
+
+body {
+    font-family: 'Nunito', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: #f8f9fc;
+    color: #5a5c69;
+}
+
+/* Navbar Styling */
+.navbar-brand {
+    font-weight: 700;
+    font-size: 1.2rem;
+}
+
+.navbar-brand i {
+    color: var(--primary-color);
+}
+
+.navbar-custom {
+    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+    background-color: #fff;
+}
+
+/* Card Styling */
+.card {
+    border: none;
+    border-radius: 0.35rem;
+    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
+}
+
+.card-header {
+    font-weight: 700;
+    border-bottom: 1px solid #e3e6f0;
+}
+
+/* Dashboard Stats */
+.stat-card {
+    border-left: 0.25rem solid;
+    border-radius: 0.35rem;
+}
+
+.stat-card.primary {
+    border-left-color: var(--primary-color);
+}
+
+.stat-card.success {
+    border-left-color: var(--success-color);
+}
+
+.stat-card.info {
+    border-left-color: var(--info-color);
+}
+
+.stat-card.warning {
+    border-left-color: var(--warning-color);
+}
+
+.stat-card .stat-icon {
+    font-size: 2rem;
+    opacity: 0.3;
+}
+
+/* File Icons */
+.file-icon i {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* File Upload Area */
+.upload-area {
+    border: 2px dashed #d1d3e2;
+    border-radius: 0.35rem;
+    padding: 2rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    background-color: #f8f9fc;
+}
+
+.upload-area.highlight {
+    border-color: var(--primary-color);
+    background-color: rgba(78, 115, 223, 0.05);
+}
+
+.upload-area .upload-icon {
+    font-size: 3rem;
+    color: #d1d3e2;
+    margin-bottom: 1rem;
+    transition: all 0.3s ease;
+}
+
+.upload-area.highlight .upload-icon {
+    color: var(--primary-color);
+}
+
+/* Progress Bar */
+.progress {
+    height: 0.5rem;
+    border-radius: 0.25rem;
+}
+
+/* Storage Usage */
+.storage-usage {
+    height: 0.5rem;
+}
+
+/* File Table */
+.file-table th, .file-table td {
+    vertical-align: middle;
+}
+
+.file-table .file-name {
+    display: flex;
+    align-items: center;
+}
+
+.file-table .file-icon {
+    margin-right: 0.75rem;
+}
+
+/* Pagination */
+.pagination .page-item.active .page-link {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.pagination .page-link {
+    color: var(--primary-color);
+}
+
+/* Form Styling */
+.form-control:focus {
+    border-color: #bac8f3;
+    box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+}
+
+/* Custom Checkbox */
+.custom-checkbox .custom-control-input:checked ~ .custom-control-label::before {
+    background-color: var(--primary-color);
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.btn-primary:hover {
+    background-color: #2e59d9;
+    border-color: #2653d4;
+}
+
+.btn-success {
+    background-color: var(--success-color);
+    border-color: var(--success-color);
+}
+
+.btn-success:hover {
+    background-color: #17a673;
+    border-color: #169b6b;
+}
+
+.btn-info {
+    background-color: var(--info-color);
+    border-color: var(--info-color);
+}
+
+.btn-info:hover {
+    background-color: #2c9faf;
+    border-color: #2a96a5;
+}
+
+.btn-danger {
+    background-color: var(--danger-color);
+    border-color: var(--danger-color);
+}
+
+.btn-danger:hover {
+    background-color: #e02d1b;
+    border-color: #d52a1a;
+}
+
+/* Avatar */
+.avatar-circle {
+    width: 40px;
+    height: 40px;
+    background-color: var(--primary-color);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+/* Flash Messages */
+.alert-dismissible {
+    padding-right: 4rem;
+}
+
+/* Footer */
+.footer {
+    padding: 1.5rem 0;
+    color: #858796;
+    text-align: center;
+    font-size: 0.875rem;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .stat-card .stat-icon {
+        display: none;
+    }
+    
+    .file-table .file-actions {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .file-table .file-actions .btn {
+        margin-bottom: 0.25rem;
+    }
+}
+
+/* Dark Mode (Optional) */
+.dark-mode {
+    background-color: #1a1c23;
+    color: #f8f9fc;
+}
+
+.dark-mode .card,
+.dark-mode .navbar-custom {
+    background-color: #2d2f3a;
+    color: #f8f9fc;
+}
+
+.dark-mode .card-header,
+.dark-mode .modal-header,
+.dark-mode .modal-footer {
+    border-color: #3d3f4a;
+}
+
+.dark-mode .table {
+    color: #f8f9fc;
+}
+
+.dark-mode .table-hover tbody tr:hover {
+    color: #f8f9fc;
+    background-color: rgba(255, 255, 255, 0.075);
+}
+
+.dark-mode .form-control {
+    background-color: #3d3f4a;
+    border-color: #4d4f5a;
+    color: #f8f9fc;
+}
+
+.dark-mode .input-group-text {
+    background-color: #4d4f5a;
+    border-color: #4d4f5a;
+    color: #f8f9fc;
+}
+
+.dark-mode .upload-area {
+    border-color: #4d4f5a;
+    background-color: #2d2f3a;
+}
+
+/* Custom Animations */
+.fade-in {
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* Tooltip Styling */
+.tooltip {
+    font-size: 0.8rem;
+}
+
+/* Modal Styling */
+.modal-header {
+    border-bottom: 1px solid #e3e6f0;
+}
+
+.modal-footer {
+    border-top: 1px solid #e3e6f0;
+}
+
+/* File Preview */
+.preview-container {
+    max-height: 300px;
+    overflow-y: auto;
+    border: 1px solid #e3e6f0;
+    border-radius: 0.35rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+/* Encryption Toggle */
+.encryption-toggle {
+    cursor: pointer;
+}
+
+/* Shared File Badge */
+.shared-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    font-size: 0.7rem;
+}
+
+/* Loading Spinner */
+.spinner-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.spinner-border {
+    width: 3rem;
+    height: 3rem;
+}

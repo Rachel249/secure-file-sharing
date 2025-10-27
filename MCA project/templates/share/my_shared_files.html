@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0"><i class="fas fa-share-alt me-2"></i>My Shared Files</h2>
+  </div>
+
+  {% if shared_files|length == 0 %}
+    <div class="alert alert-info">
+      You haven't shared any files yet.
+    </div>
+  {% else %}
+    <div class="card shadow">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>File</th>
+              <th>Shared With</th>
+              <th>Permissions</th>
+              <th>Created</th>
+              <th>Expires</th>
+              <th>Links</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for share in shared_files %}
+              <tr>
+                <td>
+                  {{ share.file.original_filename or share.file.filename }}
+                  {% if share.file.is_encrypted %}
+                    <span class="badge bg-success ms-1"><i class="fas fa-lock me-1"></i>Encrypted</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if share.shared_with_email %}
+                    {{ share.shared_with_email }}
+                  {% else %}
+                    <span class="badge bg-info"><i class="fas fa-link me-1"></i>Anyone with link</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <div class="d-flex">
+                    {% if share.can_view %}
+                      <span class="badge bg-primary me-1">View</span>
+                    {% endif %}
+                    {% if share.can_download %}
+                      <span class="badge bg-success me-1">Download</span>
+                    {% endif %}
+                  </div>
+                </td>
+                <td>{{ share.created_at.strftime('%b %d, %Y') }}</td>
+                <td>
+                  {% if share.expires_at %}
+                    {% if share.is_expired() %}
+                      <span class="badge bg-danger">Expired</span>
+                    {% else %}
+                      {{ share.expires_at.strftime('%b %d, %Y') }}
+                    {% endif %}
+                  {% else %}
+                    <span class="badge bg-secondary">Never</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <a class="btn btn-sm btn-outline-primary me-1" href="{{ url_for('share.access_shared_file', token=share.share_token) }}" target="_blank">
+                    View
+                  </a>
+                  {% if share.can_download %}
+                  <a class="btn btn-sm btn-outline-success me-1" href="{{ url_for('share.download_shared_file', token=share.share_token) }}" target="_blank">
+                    Download
+                  </a>
+                  {% endif %}
+                  <form action="{{ url_for('share.revoke_share', share_id=share.id) }}" method="POST" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to revoke this share?');">Revoke</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

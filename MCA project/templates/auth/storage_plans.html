@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Storage Plans - Secure File Share{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-box-open me-2"></i>Choose Your Storage Plan</h5>
+            </div>
+            <div class="card-body">
+                <p class="lead text-center">Upgrade your storage to keep more files secure.</p>
+                <div class="row mt-4">
+                    {% for plan in plans %}
+                    <div class="col-md-4 mb-4">
+                        <div class="card h-100 shadow-sm border-{{ 'primary' if current_user.plan_id == plan.id else 'light' }}">
+                            <div class="card-header text-center bg-{{ 'primary text-white' if current_user.plan_id == plan.id else 'light' }}">
+                                <h4 class="my-0 font-weight-normal">{{ plan.name }}</h4>
+                            </div>
+                            <div class="card-body d-flex flex-column">
+                                <h1 class="card-title pricing-card-title text-center">₹{{ "%.2f" | format(plan.price) }} <small class="text-muted">/ month</small></h1>
+                                <ul class="list-unstyled mt-3 mb-4 text-center">
+                                    <li>{{ plan.storage_limit_gb }} GB Storage</li>
+                                    <li>{{ plan.duration_days }} Days Duration</li>
+                                    <li>Secure File Sharing</li>
+                                    <li>24/7 Support</li>
+                                </ul>
+                                <div class="mt-auto">
+                                    {% if current_user.plan_id == plan.id %}
+                                        <button type="button" class="btn btn-success btn-lg btn-block" disabled>Current Plan</button>
+                                    {% else %}
+                                        <form action="{{ url_for('payments.create_checkout_session', plan_id=plan.id) }}" method="POST">
+                                            <button type="submit" class="btn btn-primary btn-lg btn-block">Select Plan</button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
